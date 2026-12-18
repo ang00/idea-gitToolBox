@@ -12,6 +12,7 @@ import com.intellij.openapi.progress.Task;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vfs.VirtualFile;
+import com.local.gittoolbox.core.BlameSourceLoader;
 import com.local.gittoolbox.core.GitBlameLine;
 import com.local.gittoolbox.core.GitBlameService;
 import com.local.gittoolbox.core.GitExecutables;
@@ -29,8 +30,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -208,14 +207,17 @@ public final class GitActions {
             Messages.showInfoMessage(project, GitToolBoxBundle.message("message.notInRepo"), blameTitle);
             return;
         }
-        List<String> sourceLines = new ArrayList<>(Arrays.asList(editor.getDocument().getText().split("\n", -1)));
         new Task.Backgroundable(project, GitToolBoxBundle.message("progress.loadBlame"), false) {
             private GitBlameService.CachedBlame blame;
+            private List<String> sourceLines = List.of();
 
             @Override
             public void run(@NotNull ProgressIndicator indicator) {
                 indicator.setText2(file.toString());
                 blame = GitBlameService.getInstance(project).load(repoRoot, file, true);
+                if (blame != null && blame.success()) {
+                    sourceLines = BlameSourceLoader.load(file);
+                }
             }
 
             @Override
