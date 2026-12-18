@@ -4,6 +4,7 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.wm.StatusBar;
 import com.intellij.openapi.wm.StatusBarWidget;
 import com.intellij.openapi.wm.StatusBarWidgetFactory;
+import com.local.gittoolbox.GitToolBoxBundle;
 import com.local.gittoolbox.GitToolBoxStartup;
 import org.jetbrains.annotations.NotNull;
 
@@ -17,7 +18,7 @@ public final class GitToolBoxStatusWidgetFactory implements StatusBarWidgetFacto
 
     @Override
     public @NotNull String getDisplayName() {
-        return "GitToolBox Lite";
+        return GitToolBoxBundle.message("plugin.name");
     }
 
     @Override

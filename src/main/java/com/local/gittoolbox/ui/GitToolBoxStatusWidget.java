@@ -12,6 +12,7 @@ import com.intellij.openapi.wm.StatusBarWidget;
 import com.intellij.util.Consumer;
 import com.intellij.util.messages.MessageBusConnection;
 import com.local.gittoolbox.GitActions;
+import com.local.gittoolbox.GitToolBoxBundle;
 import com.local.gittoolbox.GitToolBoxTopics;
 import com.local.gittoolbox.core.DateText;
 import com.local.gittoolbox.core.GitLastCommit;
@@ -31,7 +32,7 @@ public final class GitToolBoxStatusWidget implements StatusBarWidget, StatusBarW
     private final Project project;
     private final MessageBusConnection connection;
     private StatusBar statusBar;
-    private String lastText = "Git";
+    private String lastText = GitToolBoxBundle.message("status.text.git");
 
     public GitToolBoxStatusWidget(Project project) {
         this.project = project;
@@ -134,14 +135,15 @@ public final class GitToolBoxStatusWidget implements StatusBarWidget, StatusBarW
     private String computeText() {
         List<GitRepository> repositories = GitRepositoryManager.getInstance(project).getRepositories();
         if (repositories.isEmpty()) {
-            return "Git";
+            return GitToolBoxBundle.message("status.text.git");
         }
         GitRepository repo = activeRepository(repositories);
         Path root = repo.getRoot().toNioPath();
         GitStatusInfo info = GitStatusService.getInstance(project).getStatus(root);
-        StringBuilder builder = new StringBuilder("Git: ").append(branchOf(repo, info));
+        StringBuilder builder = new StringBuilder(GitToolBoxBundle.message("status.text.prefix"))
+                .append(branchOf(repo, info));
         if (info.detached()) {
-            builder.append(" (detached)");
+            builder.append(" ").append(GitToolBoxBundle.message("branch.detached"));
         }
         if (info.ahead() > 0) {
             builder.append(" \u2191").append(info.ahead());
@@ -169,36 +171,39 @@ public final class GitToolBoxStatusWidget implements StatusBarWidget, StatusBarW
 
     private String buildTooltip() {
         if (project.isDisposed()) {
-            return "GitToolBox Lite";
+            return GitToolBoxBundle.message("plugin.name");
         }
         List<GitRepository> repositories = GitRepositoryManager.getInstance(project).getRepositories();
         if (repositories.isEmpty()) {
-            return "GitToolBox Lite - no Git repository";
+            return GitToolBoxBundle.message("status.tooltip.noRepository");
         }
         GitRepository repo = activeRepository(repositories);
         Path root = repo.getRoot().toNioPath();
         GitStatusService service = GitStatusService.getInstance(project);
         GitStatusInfo info = service.getStatus(root);
-        StringBuilder tooltip = new StringBuilder("<html><b>GitToolBox Lite</b><br>");
-        tooltip.append("Branch: ").append(escape(branchOf(repo, info)));
+        StringBuilder tooltip = new StringBuilder("<html><b>")
+                .append(escape(GitToolBoxBundle.message("plugin.name"))).append("</b><br>");
+        tooltip.append(escape(GitToolBoxBundle.message("tooltip.branch"))).append(escape(branchOf(repo, info)));
         if (info.detached()) {
-            tooltip.append(" (detached)");
+            tooltip.append(" ").append(escape(GitToolBoxBundle.message("branch.detached")));
         }
         if (info.upstream() != null && !info.upstream().isEmpty()) {
             tooltip.append(" &rarr; ").append(escape(info.upstream()));
         }
-        tooltip.append("<br>Ahead: ").append(info.ahead()).append(", Behind: ").append(info.behind());
-        tooltip.append("<br>Changed files: ").append(info.changedFiles());
+        tooltip.append("<br>").append(escape(GitToolBoxBundle.message("tooltip.aheadBehind",
+                info.ahead(), info.behind())));
+        tooltip.append("<br>").append(escape(GitToolBoxBundle.message("tooltip.changedFiles", info.changedFiles())));
         GitLastCommit last = service.getLastCommit(root);
         if (last != null) {
-            tooltip.append("<br>Last commit: ").append(escape(last.shortHash())).append(" ")
+            tooltip.append("<br>").append(escape(GitToolBoxBundle.message("tooltip.lastCommit")))
+                    .append(escape(last.shortHash())).append(" ")
                     .append(escape(last.author())).append(", ")
                     .append(escape(DateText.relative(last.timeMillis(), System.currentTimeMillis())))
                     .append(" - ").append(escape(last.summary()));
         }
         String blame = currentBlameText();
         if (!blame.isEmpty()) {
-            tooltip.append("<br>Current line: ").append(escape(blame));
+            tooltip.append("<br>").append(escape(GitToolBoxBundle.message("tooltip.currentLine"))).append(escape(blame));
         }
         tooltip.append("</html>");
         return tooltip.toString();

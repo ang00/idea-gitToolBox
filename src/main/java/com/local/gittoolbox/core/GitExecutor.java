@@ -1,5 +1,7 @@
 package com.local.gittoolbox.core;
 
+import com.local.gittoolbox.GitToolBoxBundle;
+
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -29,7 +31,7 @@ public final class GitExecutor {
                 return err;
             }
             String out = stdout == null ? "" : stdout.trim();
-            return out.isEmpty() ? "git exited with code " + exitCode : out;
+            return out.isEmpty() ? GitToolBoxBundle.message("git.error.exitCode", exitCode) : out;
         }
     }
 
@@ -51,7 +53,7 @@ public final class GitExecutor {
         try {
             process = pb.start();
         } catch (Exception e) {
-            return new Result(-1, "", "Failed to start git: " + e.getMessage());
+            return new Result(-1, "", GitToolBoxBundle.message("git.error.startFailed", e.getMessage()));
         }
         try {
             process.getOutputStream().close();
@@ -64,7 +66,7 @@ public final class GitExecutor {
             if (!finished) {
                 process.destroyForcibly();
                 process.waitFor(2, TimeUnit.SECONDS);
-                return new Result(-1, "", "git command timed out after " + timeoutSeconds + "s");
+                return new Result(-1, "", GitToolBoxBundle.message("git.error.timeout", timeoutSeconds));
             }
             String stdout = stdoutFuture.get(3, TimeUnit.SECONDS);
             String stderr = stderrFuture.get(3, TimeUnit.SECONDS);
@@ -72,10 +74,10 @@ public final class GitExecutor {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             process.destroyForcibly();
-            return new Result(-1, "", "git command interrupted");
+            return new Result(-1, "", GitToolBoxBundle.message("git.error.interrupted"));
         } catch (Exception e) {
             process.destroyForcibly();
-            return new Result(-1, "", "git command failed: " + e.getMessage());
+            return new Result(-1, "", GitToolBoxBundle.message("git.error.failed", e.getMessage()));
         }
     }
 

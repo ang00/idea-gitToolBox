@@ -1,5 +1,7 @@
 package com.local.gittoolbox.core;
 
+import com.local.gittoolbox.GitToolBoxBundle;
+
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -12,26 +14,26 @@ public final class DateText {
         long diff = Math.max(0, nowMillis - timeMillis);
         long seconds = diff / 1000L;
         if (seconds < 60) {
-            return "just now";
+            return GitToolBoxBundle.message("date.justNow");
         }
         long minutes = seconds / 60;
         if (minutes < 60) {
-            return plural(minutes, "minute") + " ago";
+            return ago(minutes, "date.oneMinuteAgo", "date.minutesAgo");
         }
         long hours = minutes / 60;
         if (hours < 24) {
-            return plural(hours, "hour") + " ago";
+            return ago(hours, "date.oneHourAgo", "date.hoursAgo");
         }
         long days = hours / 24;
         if (days < 30) {
-            return plural(days, "day") + " ago";
+            return ago(days, "date.oneDayAgo", "date.daysAgo");
         }
         long months = days / 30;
         if (months < 12) {
-            return plural(months, "month") + " ago";
+            return ago(months, "date.oneMonthAgo", "date.monthsAgo");
         }
-        long years = days / 365;
-        return plural(Math.max(1, years), "year") + " ago";
+        long years = Math.max(1, days / 365);
+        return ago(years, "date.oneYearAgo", "date.yearsAgo");
     }
 
     public static String absolute(long timeMillis, String pattern) {
@@ -47,7 +49,9 @@ public final class DateText {
         }
     }
 
-    private static String plural(long value, String unit) {
-        return value + " " + unit + (value == 1 ? "" : "s");
+    private static String ago(long value, String oneKey, String manyKey) {
+        return value == 1
+                ? GitToolBoxBundle.message(oneKey)
+                : GitToolBoxBundle.message(manyKey, value);
     }
 }

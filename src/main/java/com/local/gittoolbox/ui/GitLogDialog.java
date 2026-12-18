@@ -3,6 +3,7 @@ package com.local.gittoolbox.ui;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.ui.DialogWrapper;
 import com.intellij.ui.components.JBScrollPane;
+import com.local.gittoolbox.GitToolBoxBundle;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.Action;
@@ -17,9 +18,9 @@ public final class GitLogDialog extends DialogWrapper {
     public GitLogDialog(Project project, String logText) {
         super(project, true);
         this.logText = logText;
-        setTitle("Git Log");
+        setTitle(GitToolBoxBundle.message("dialog.log.title"));
         setModal(true);
-        getOKAction().putValue(Action.NAME, "Close");
+        getOKAction().putValue(Action.NAME, GitToolBoxBundle.message("dialog.close"));
         init();
     }
 

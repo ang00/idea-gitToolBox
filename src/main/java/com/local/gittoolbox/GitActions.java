@@ -85,10 +85,11 @@ public final class GitActions {
         }
         List<GitRepository> repositories = GitRepositoryManager.getInstance(project).getRepositories();
         if (repositories.isEmpty()) {
-            notifyUser(project, "GitToolBox", "No Git repository found in this project.", NotificationType.INFORMATION);
+            notifyUser(project, GitToolBoxBundle.message("action.notification.title"),
+                    GitToolBoxBundle.message("message.noRepository"), NotificationType.INFORMATION);
             return;
         }
-        new Task.Backgroundable(project, "GitToolBox: Fetching all repositories", true) {
+        new Task.Backgroundable(project, GitToolBoxBundle.message("progress.fetchAll"), true) {
             private String summary = "";
             private boolean allOk = true;
 
@@ -106,7 +107,9 @@ public final class GitActions {
                     }
                     builder.append(root.getFileName() == null ? root.toString() : root.getFileName().toString())
                             .append(": ")
-                            .append(result.isSuccess() ? "ok" : result.errorMessage())
+                            .append(result.isSuccess()
+                                    ? GitToolBoxBundle.message("fetch.status.ok")
+                                    : result.errorMessage())
                             .append("\n");
                 }
                 summary = builder.toString().trim();
@@ -115,18 +118,18 @@ public final class GitActions {
             @Override
             public void onSuccess() {
                 refresh(project);
-                notifyUser(project, "Fetch finished", summary,
+                notifyUser(project, GitToolBoxBundle.message("notification.fetchFinished.title"), summary,
                         allOk ? NotificationType.INFORMATION : NotificationType.WARNING);
             }
         }.queue();
     }
 
     public static void pull(Project project) {
-        runRepoCommand(project, "Pull", "pull");
+        runRepoCommand(project, GitToolBoxBundle.message("command.pull"), "pull");
     }
 
     public static void push(Project project) {
-        runRepoCommand(project, "Push", "push");
+        runRepoCommand(project, GitToolBoxBundle.message("command.push"), "push");
     }
 
     private static void runRepoCommand(Project project, String title, String command) {
@@ -135,11 +138,12 @@ public final class GitActions {
         }
         GitRepository repository = activeRepository(project);
         if (repository == null) {
-            notifyUser(project, "GitToolBox", "No Git repository found in this project.", NotificationType.INFORMATION);
+            notifyUser(project, GitToolBoxBundle.message("action.notification.title"),
+                    GitToolBoxBundle.message("message.noRepository"), NotificationType.INFORMATION);
             return;
         }
         Path root = repository.getRoot().toNioPath();
-        new Task.Backgroundable(project, "GitToolBox: " + title, true) {
+        new Task.Backgroundable(project, GitToolBoxBundle.message("progress.repoCommand", title), true) {
             private GitExecutor.Result result;
             private String executable;
 
@@ -157,12 +161,17 @@ public final class GitActions {
                     return;
                 }
                 String output = result.isSuccess()
-                        ? (result.stdout().isBlank() ? title + " completed." : result.stdout().trim())
+                        ? (result.stdout().isBlank()
+                                ? GitToolBoxBundle.message("message.commandCompleted", title)
+                                : result.stdout().trim())
                         : result.errorMessage();
                 if (output.length() > 1500) {
                     output = output.substring(0, 1500) + "\u2026";
                 }
-                notifyUser(project, "Git " + title + (result.isSuccess() ? " finished" : " failed"), output,
+                String notificationTitle = result.isSuccess()
+                        ? GitToolBoxBundle.message("notification.command.finished", title)
+                        : GitToolBoxBundle.message("notification.command.failed", title);
+                notifyUser(project, notificationTitle, output,
                         result.isSuccess() ? NotificationType.INFORMATION : NotificationType.WARNING);
             }
         }.queue();
@@ -183,23 +192,24 @@ public final class GitActions {
             return;
         }
         Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
+        String blameTitle = GitToolBoxBundle.message("dialog.blame.title");
         if (editor == null) {
-            Messages.showInfoMessage(project, "Open a file in the editor first.", "Git Blame");
+            Messages.showInfoMessage(project, GitToolBoxBundle.message("message.openFileFirst"), blameTitle);
             return;
         }
         VirtualFile virtualFile = FileDocumentManager.getInstance().getFile(editor.getDocument());
         if (virtualFile == null || virtualFile.isDirectory() || !virtualFile.isInLocalFileSystem()) {
-            Messages.showInfoMessage(project, "The current editor is not backed by a local file.", "Git Blame");
+            Messages.showInfoMessage(project, GitToolBoxBundle.message("message.notLocalFile"), blameTitle);
             return;
         }
         Path file = virtualFile.toNioPath();
         Path repoRoot = GitRepoLocator.findRepoRoot(file);
         if (repoRoot == null) {
-            Messages.showInfoMessage(project, "This file is not inside a Git repository.", "Git Blame");
+            Messages.showInfoMessage(project, GitToolBoxBundle.message("message.notInRepo"), blameTitle);
             return;
         }
         List<String> sourceLines = new ArrayList<>(Arrays.asList(editor.getDocument().getText().split("\n", -1)));
-        new Task.Backgroundable(project, "GitToolBox: Loading blame", false) {
+        new Task.Backgroundable(project, GitToolBoxBundle.message("progress.loadBlame"), false) {
             private GitBlameService.CachedBlame blame;
 
             @Override
@@ -214,13 +224,15 @@ public final class GitActions {
                     return;
                 }
                 if (blame == null || !blame.success()) {
-                    String error = blame == null || blame.error().isBlank() ? " unknown error" : " " + blame.error();
-                    Messages.showErrorDialog(project, "git blame failed:" + error, "Git Blame");
+                    String error = blame == null || blame.error().isBlank()
+                            ? GitToolBoxBundle.message("message.blameFailedUnknown")
+                            : GitToolBoxBundle.message("message.blameFailed", blame.error());
+                    Messages.showErrorDialog(project, error, blameTitle);
                     return;
                 }
                 List<GitBlameLine> lines = blame.lines();
                 if (lines.isEmpty()) {
-                    Messages.showInfoMessage(project, "No blame information available for this file.", "Git Blame");
+                    Messages.showInfoMessage(project, GitToolBoxBundle.message("message.noBlameInfo"), blameTitle);
                     return;
                 }
                 new BlameDialog(project, file, lines, sourceLines).show();
@@ -232,13 +244,14 @@ public final class GitActions {
         if (project == null) {
             return;
         }
+        String logTitle = GitToolBoxBundle.message("dialog.log.title");
         GitRepository repository = activeRepository(project);
         if (repository == null) {
-            Messages.showInfoMessage(project, "No Git repository found in this project.", "Git Log");
+            Messages.showInfoMessage(project, GitToolBoxBundle.message("message.noRepository"), logTitle);
             return;
         }
         Path root = repository.getRoot().toNioPath();
-        new Task.Backgroundable(project, "GitToolBox: Loading repository log", false) {
+        new Task.Backgroundable(project, GitToolBoxBundle.message("progress.loadLog"), false) {
             private GitLogLoader.LogResult log;
 
             @Override
@@ -254,11 +267,12 @@ public final class GitActions {
                 }
                 if (log == null || !log.success()) {
                     Messages.showInfoMessage(project,
-                            "git log failed: " + (log == null ? "unknown error" : log.error()), "Git Log");
+                            GitToolBoxBundle.message("message.logFailed", log == null ? "unknown error" : log.error()),
+                            logTitle);
                     return;
                 }
                 if (log.output().isBlank()) {
-                    Messages.showInfoMessage(project, "No commits yet.", "Git Log");
+                    Messages.showInfoMessage(project, GitToolBoxBundle.message("message.noCommits"), logTitle);
                     return;
                 }
                 new GitLogDialog(project, log.output()).show();

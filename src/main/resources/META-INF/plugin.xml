@@ -3,6 +3,7 @@
     <id>com.local.gittoolbox</id>
     <name>GitToolBox Lite</name>
     <vendor>Local</vendor>
+    <resource-bundle>messages.GitToolBoxBundle</resource-bundle>
     <description><![CDATA[
         <p>A lightweight local Git assistant for IntelliJ IDEA, inspired by GitToolBox.</p>
         <ul>
@@ -10,8 +11,9 @@
             <li>Status bar widget with branch, ahead/behind and current line blame</li>
             <li>Quick popup with Fetch / Pull / Push and other actions</li>
             <li>File blame and repository log dialogs</li>
-            <li>File status colors in the Project view</li>
+            <li>File status colors and branch/ahead/behind decoration in the Project view</li>
             <li>Optional background auto-fetch</li>
+            <li>English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Russian, Spanish and Portuguese UI</li>
         </ul>
     ]]></description>
 
@@ -33,26 +35,18 @@
         <notificationGroup id="LocalGitToolBox.Notifications" displayType="BALLOON"/>
     </extensions>
 
-    <actions>
-        <group id="LocalGitToolBox.Menu" text="GitToolBox" description="GitToolBox operations" popup="true">
+    <actions resource-bundle="messages.GitToolBoxBundle">
+        <group id="LocalGitToolBox.Menu" popup="true">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
-            <action id="LocalGitToolBox.FetchAll" class="com.local.gittoolbox.actions.FetchAllAction"
-                    text="Fetch All Repositories"
-                    description="Run git fetch --all --prune for every repository in the project"/>
-            <action id="LocalGitToolBox.Pull" class="com.local.gittoolbox.actions.PullAction"
-                    text="Pull" description="Run git pull for the current repository"/>
-            <action id="LocalGitToolBox.Push" class="com.local.gittoolbox.actions.PushAction"
-                    text="Push" description="Run git push for the current repository"/>
+            <action id="LocalGitToolBox.FetchAll" class="com.local.gittoolbox.actions.FetchAllAction"/>
+            <action id="LocalGitToolBox.Pull" class="com.local.gittoolbox.actions.PullAction"/>
+            <action id="LocalGitToolBox.Push" class="com.local.gittoolbox.actions.PushAction"/>
             <separator/>
-            <action id="LocalGitToolBox.ShowBlame" class="com.local.gittoolbox.actions.ShowBlameAction"
-                    text="Show File Blame" description="Show full blame for the current file"/>
-            <action id="LocalGitToolBox.ShowLog" class="com.local.gittoolbox.actions.ShowLogAction"
-                    text="Show Repository Log" description="Show recent commits of the current repository"/>
-            <action id="LocalGitToolBox.ToggleInlineBlame" class="com.local.gittoolbox.actions.ToggleInlineBlameAction"
-                    text="Inline Blame" description="Show or hide inline blame in the editor"/>
+            <action id="LocalGitToolBox.ShowBlame" class="com.local.gittoolbox.actions.ShowBlameAction"/>
+            <action id="LocalGitToolBox.ShowLog" class="com.local.gittoolbox.actions.ShowLogAction"/>
+            <action id="LocalGitToolBox.ToggleInlineBlame" class="com.local.gittoolbox.actions.ToggleInlineBlameAction"/>
             <separator/>
-            <action id="LocalGitToolBox.Settings" class="com.local.gittoolbox.actions.SettingsAction"
-                    text="Settings..." description="Open GitToolBox Lite settings"/>
+            <action id="LocalGitToolBox.Settings" class="com.local.gittoolbox.actions.SettingsAction"/>
         </group>
     </actions>
 </idea-plugin>

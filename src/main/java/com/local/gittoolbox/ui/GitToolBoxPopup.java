@@ -10,6 +10,7 @@ import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.JBLabel;
 import com.intellij.util.ui.JBUI;
 import com.local.gittoolbox.GitActions;
+import com.local.gittoolbox.GitToolBoxBundle;
 import com.local.gittoolbox.core.DateText;
 import com.local.gittoolbox.core.GitLastCommit;
 import com.local.gittoolbox.core.GitStatusInfo;
@@ -51,7 +52,7 @@ final class GitToolBoxPopup {
         south.setLayout(new BoxLayout(south, BoxLayout.Y_AXIS));
 
         GitToolBoxSettings settings = GitToolBoxSettings.getInstance(project);
-        JBCheckBox inlineCheck = new JBCheckBox("Show inline blame", settings.getState().inlineBlameEnabled);
+        JBCheckBox inlineCheck = new JBCheckBox(GitToolBoxBundle.message("popup.inlineBlame"), settings.getState().inlineBlameEnabled);
         inlineCheck.setOpaque(false);
         inlineCheck.setAlignmentX(Component.LEFT_ALIGNMENT);
         inlineCheck.addActionListener(e -> {
@@ -65,27 +66,27 @@ final class GitToolBoxPopup {
         buttons.setOpaque(false);
         buttons.setAlignmentX(Component.LEFT_ALIGNMENT);
         JBPopup[] holder = new JBPopup[1];
-        buttons.add(button("Fetch", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.fetch"), () -> {
             close(holder);
             GitActions.fetchAll(project);
         }));
-        buttons.add(button("Pull", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.pull"), () -> {
             close(holder);
             GitActions.pull(project);
         }));
-        buttons.add(button("Push", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.push"), () -> {
             close(holder);
             GitActions.push(project);
         }));
-        buttons.add(button("Blame", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.blame"), () -> {
             close(holder);
             GitActions.showBlame(project);
         }));
-        buttons.add(button("Log", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.log"), () -> {
             close(holder);
             GitActions.showLog(project);
         }));
-        buttons.add(button("Settings", () -> {
+        buttons.add(button(GitToolBoxBundle.message("button.settings"), () -> {
             close(holder);
             GitActions.openSettings(project);
         }));
@@ -94,7 +95,7 @@ final class GitToolBoxPopup {
 
         holder[0] = JBPopupFactory.getInstance()
                 .createComponentPopupBuilder(panel, null)
-                .setTitle("GitToolBox Lite")
+                .setTitle(GitToolBoxBundle.message("popup.title"))
                 .setResizable(false)
                 .setMovable(false)
                 .setRequestFocus(true)
@@ -120,7 +121,7 @@ final class GitToolBoxPopup {
         GitRepository repo = GitActions.activeRepository(project);
         StringBuilder html = new StringBuilder("<html><body style='width: 420px'>");
         if (repo == null) {
-            html.append("<b>No Git repository found in this project.</b>");
+            html.append("<b>").append(GitToolBoxBundle.message("popup.noRepository")).append("</b>");
         } else {
             Path root = repo.getRoot().toNioPath();
             GitStatusInfo info = service.getStatus(root);
@@ -129,20 +130,25 @@ final class GitToolBoxPopup {
                 GitBranch current = repo.getCurrentBranch();
                 branch = current == null ? "HEAD" : current.getName();
             }
-            html.append("<b>GitToolBox Lite</b><br>");
-            html.append("<b>Branch:</b> ").append(GitToolBoxStatusWidget.escape(branch));
+            html.append("<b>").append(GitToolBoxBundle.message("popup.title")).append("</b><br>");
+            html.append("<b>").append(GitToolBoxBundle.message("popup.branch")).append("</b> ")
+                    .append(GitToolBoxStatusWidget.escape(branch));
             if (info.detached()) {
-                html.append(" (detached)");
+                html.append(" ").append(GitToolBoxStatusWidget.escape(GitToolBoxBundle.message("branch.detached")));
             }
             html.append("<br>");
             if (info.upstream() != null && !info.upstream().isEmpty()) {
-                html.append("<b>Upstream:</b> ").append(GitToolBoxStatusWidget.escape(info.upstream())).append("<br>");
+                html.append("<b>").append(GitToolBoxBundle.message("popup.upstream")).append("</b> ")
+                        .append(GitToolBoxStatusWidget.escape(info.upstream())).append("<br>");
             }
-            html.append("<b>Ahead / Behind:</b> ").append(info.ahead()).append(" / ").append(info.behind()).append("<br>");
-            html.append("<b>Changed files:</b> ").append(info.changedFiles()).append("<br>");
+            html.append("<b>").append(GitToolBoxBundle.message("popup.aheadBehind")).append("</b> ")
+                    .append(info.ahead()).append(" / ").append(info.behind()).append("<br>");
+            html.append("<b>").append(GitToolBoxBundle.message("popup.changedFiles")).append("</b> ")
+                    .append(info.changedFiles()).append("<br>");
             GitLastCommit last = service.getLastCommit(root);
             if (last != null) {
-                html.append("<b>Last commit:</b> ").append(GitToolBoxStatusWidget.escape(last.shortHash()))
+                html.append("<b>").append(GitToolBoxBundle.message("popup.lastCommit")).append("</b> ")
+                        .append(GitToolBoxStatusWidget.escape(last.shortHash()))
                         .append(" &middot; ").append(GitToolBoxStatusWidget.escape(last.author()))
                         .append(", ").append(GitToolBoxStatusWidget.escape(
                                 DateText.relative(last.timeMillis(), System.currentTimeMillis())))
@@ -151,10 +157,11 @@ final class GitToolBoxPopup {
             Editor editor = FileEditorManager.getInstance(project).getSelectedTextEditor();
             String blame = editor == null ? "" : InlineBlameManager.getInstance(project).getCurrentBlameText(editor);
             if (!blame.isEmpty()) {
-                html.append("<b>Current line:</b> ").append(GitToolBoxStatusWidget.escape(blame)).append("<br>");
+                html.append("<b>").append(GitToolBoxBundle.message("popup.currentLine")).append("</b> ")
+                        .append(GitToolBoxStatusWidget.escape(blame)).append("<br>");
             }
             if (service.getLastCommit(root) == null && info.changedFiles() == 0 && info.branch().isEmpty()) {
-                html.append("<i>Loading repository status...</i>");
+                html.append("<i>").append(GitToolBoxBundle.message("popup.loading")).append("</i>");
             }
         }
         html.append("</body></html>");

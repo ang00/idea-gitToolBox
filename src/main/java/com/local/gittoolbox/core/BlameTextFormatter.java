@@ -1,5 +1,7 @@
 package com.local.gittoolbox.core;
 
+import com.local.gittoolbox.GitToolBoxBundle;
+
 public final class BlameTextFormatter {
     public static final String SEPARATOR = " \u2022 ";
 
@@ -10,11 +12,13 @@ public final class BlameTextFormatter {
         if (line == null || options == null) {
             return "";
         }
-        String author = line.uncommitted() ? "You" : safe(line.author());
+        String author = line.uncommitted() ? GitToolBoxBundle.message("blame.you") : safe(line.author());
         String date = options.relativeDate()
                 ? DateText.relative(line.authorTimeMillis(), nowMillis)
                 : DateText.absolute(line.authorTimeMillis(), options.datePattern());
-        String message = line.uncommitted() ? "Uncommitted changes" : safe(line.summary());
+        String message = line.uncommitted()
+                ? GitToolBoxBundle.message("blame.uncommittedChanges")
+                : safe(line.summary());
         message = truncate(message, options.maxMessageLength());
 
         StringBuilder head = new StringBuilder();

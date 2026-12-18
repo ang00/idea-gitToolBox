@@ -9,6 +9,7 @@ import com.intellij.openapi.project.ProjectUtil;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.SimpleTextAttributes;
+import com.local.gittoolbox.GitToolBoxBundle;
 import com.local.gittoolbox.core.GitFileStatus;
 import com.local.gittoolbox.core.GitRepoLocator;
 import com.local.gittoolbox.core.GitStatusInfo;
@@ -124,7 +125,10 @@ public final class GitStatusProjectViewDecorator implements ProjectViewNodeDecor
             }
             data.setLocationString(null);
         }
-        data.addText("  " + (info.detached() ? branch + " (detached)" : branch), BRANCH_ATTRIBUTES);
+        String label = info.detached()
+                ? branch + " " + GitToolBoxBundle.message("branch.detached")
+                : branch;
+        data.addText("  " + label, BRANCH_ATTRIBUTES);
         data.addText(" \u2191" + info.ahead(), info.ahead() > 0 ? AHEAD_ACTIVE_ATTRIBUTES : MUTED_ATTRIBUTES);
         data.addText(" \u2193" + info.behind(), info.behind() > 0 ? BEHIND_ACTIVE_ATTRIBUTES : MUTED_ATTRIBUTES);
         if (info.changedFiles() > 0) {
@@ -133,18 +137,19 @@ public final class GitStatusProjectViewDecorator implements ProjectViewNodeDecor
     }
 
     private static String buildTooltip(String branch, GitStatusInfo info) {
-        StringBuilder tooltip = new StringBuilder("<html><b>GitToolBox Lite</b><br>");
-        tooltip.append("Branch: ").append(escape(branch));
+        StringBuilder tooltip = new StringBuilder("<html><b>")
+                .append(escape(GitToolBoxBundle.message("plugin.name"))).append("</b><br>");
+        tooltip.append(escape(GitToolBoxBundle.message("tooltip.branch"))).append(escape(branch));
         if (info.detached()) {
-            tooltip.append(" (detached)");
+            tooltip.append(" ").append(escape(GitToolBoxBundle.message("branch.detached")));
         }
         if (info.upstream() != null && !info.upstream().isEmpty()) {
             tooltip.append(" &rarr; ").append(escape(info.upstream()));
         }
-        tooltip.append("<br>To push: \u2191").append(info.ahead());
-        tooltip.append("<br>Updates to pull: \u2193").append(info.behind());
+        tooltip.append("<br>").append(escape(GitToolBoxBundle.message("decorator.toPush", "\u2191" + info.ahead())));
+        tooltip.append("<br>").append(escape(GitToolBoxBundle.message("decorator.toPull", "\u2193" + info.behind())));
         if (info.changedFiles() > 0) {
-            tooltip.append("<br>Changed files: ").append(info.changedFiles());
+            tooltip.append("<br>").append(escape(GitToolBoxBundle.message("tooltip.changedFiles", info.changedFiles())));
         }
         tooltip.append("</html>");
         return tooltip.toString();

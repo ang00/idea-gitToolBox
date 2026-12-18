@@ -1,5 +1,7 @@
 package com.local.gittoolbox.core;
 
+import com.local.gittoolbox.GitToolBoxBundle;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -16,7 +18,7 @@ public final class BlameParser {
 
     private static final class CommitInfo {
         final String hash;
-        String author = "Unknown";
+        String author = GitToolBoxBundle.message("blame.unknownAuthor");
         long authorTimeMillis;
         String summary = "";
         String filename = "";

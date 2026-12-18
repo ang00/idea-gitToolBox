@@ -7,9 +7,9 @@ import com.intellij.ui.components.JBCheckBox;
 import com.intellij.ui.components.JBTextField;
 import com.intellij.util.ui.FormBuilder;
 import com.intellij.util.ui.JBUI;
+import com.local.gittoolbox.GitToolBoxBundle;
 import com.local.gittoolbox.GitToolBoxTopics;
 import com.local.gittoolbox.core.AutoFetchService;
-import com.local.gittoolbox.core.GitBlameService;
 import com.local.gittoolbox.ui.InlineBlameManager;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,21 +40,21 @@ public final class GitToolBoxConfigurable implements Configurable {
 
     @Override
     public String getDisplayName() {
-        return "GitToolBox Lite";
+        return GitToolBoxBundle.message("settings.displayName");
     }
 
     @Override
     public @Nullable JComponent createComponent() {
-        inlineBlameCheck = new JBCheckBox("Enable inline blame in the editor");
-        showAuthorCheck = new JBCheckBox("Show author");
-        showDateCheck = new JBCheckBox("Show date");
-        showMessageCheck = new JBCheckBox("Show commit message");
-        relativeDateCheck = new JBCheckBox("Use relative time (e.g. 5 minutes ago)");
+        inlineBlameCheck = new JBCheckBox(GitToolBoxBundle.message("settings.inlineBlame"));
+        showAuthorCheck = new JBCheckBox(GitToolBoxBundle.message("settings.showAuthor"));
+        showDateCheck = new JBCheckBox(GitToolBoxBundle.message("settings.showDate"));
+        showMessageCheck = new JBCheckBox(GitToolBoxBundle.message("settings.showMessage"));
+        relativeDateCheck = new JBCheckBox(GitToolBoxBundle.message("settings.relativeDate"));
         datePatternField = new JBTextField();
         maxMessageLengthField = new JBTextField();
-        projectViewColorsCheck = new JBCheckBox("Color file names in the Project view by Git status");
-        projectViewBranchCheck = new JBCheckBox("Show branch and ahead/behind counts in the Project view");
-        autoFetchCheck = new JBCheckBox("Fetch all repositories automatically in background");
+        projectViewColorsCheck = new JBCheckBox(GitToolBoxBundle.message("settings.projectViewColors"));
+        projectViewBranchCheck = new JBCheckBox(GitToolBoxBundle.message("settings.projectViewBranch"));
+        autoFetchCheck = new JBCheckBox(GitToolBoxBundle.message("settings.autoFetch"));
         autoFetchIntervalField = new JBTextField();
 
         panel = FormBuilder.createFormBuilder()
@@ -62,13 +62,15 @@ public final class GitToolBoxConfigurable implements Configurable {
                 .addComponent(showAuthorCheck, 1)
                 .addComponent(showDateCheck, 1)
                 .addComponent(showMessageCheck, 1)
-                .addLabeledComponent("Date pattern (java.time format):", datePatternField, 1)
+                .addLabeledComponent(GitToolBoxBundle.message("settings.datePatternLabel"), datePatternField, 1)
                 .addComponent(relativeDateCheck, 1)
-                .addLabeledComponent("Max commit message length (0 = unlimited):", maxMessageLengthField, 1)
+                .addLabeledComponent(GitToolBoxBundle.message("settings.maxMessageLengthLabel"),
+                        maxMessageLengthField, 1)
                 .addComponent(projectViewColorsCheck)
                 .addComponent(projectViewBranchCheck)
                 .addComponent(autoFetchCheck)
-                .addLabeledComponent("Auto fetch interval (minutes):", autoFetchIntervalField, 1)
+                .addLabeledComponent(GitToolBoxBundle.message("settings.autoFetchIntervalLabel"),
+                        autoFetchIntervalField, 1)
                 .addComponentFillVertically(new JPanel(), 0)
                 .getPanel();
         panel.setBorder(JBUI.Borders.empty(10));
@@ -100,8 +102,11 @@ public final class GitToolBoxConfigurable implements Configurable {
         if (panel == null) {
             return;
         }
-        int maxLength = parseInt(maxMessageLengthField.getText(), 0, 10000, "Max commit message length");
-        int interval = parseInt(autoFetchIntervalField.getText(), 1, 1440, "Auto fetch interval");
+        String settingsTitle = GitToolBoxBundle.message("settings.title");
+        int maxLength = parseInt(maxMessageLengthField.getText(), 0, 10000,
+                GitToolBoxBundle.message("settings.error.maxMessageLength"), settingsTitle);
+        int interval = parseInt(autoFetchIntervalField.getText(), 1, 1440,
+                GitToolBoxBundle.message("settings.error.autoFetchInterval"), settingsTitle);
         String pattern = datePatternField.getText().trim();
         if (pattern.isEmpty()) {
             pattern = "yyyy-MM-dd HH:mm";
@@ -109,7 +114,8 @@ public final class GitToolBoxConfigurable implements Configurable {
         try {
             DateTimeFormatter.ofPattern(pattern);
         } catch (RuntimeException e) {
-            throw new ConfigurationException("Invalid date pattern: " + e.getMessage(), "GitToolBox Lite Settings");
+            throw new ConfigurationException(
+                    GitToolBoxBundle.message("settings.error.invalidDatePattern", e.getMessage()), settingsTitle);
         }
         GitToolBoxSettings.State state = GitToolBoxSettings.getInstance(project).getState();
         state.inlineBlameEnabled = inlineBlameCheck.isSelected();
@@ -156,15 +162,18 @@ public final class GitToolBoxConfigurable implements Configurable {
         panel = null;
     }
 
-    private static int parseInt(String text, int min, int max, String label) throws ConfigurationException {
+    private static int parseInt(String text, int min, int max, String label, String title)
+            throws ConfigurationException {
         try {
             int value = Integer.parseInt(text.trim());
             if (value < min || value > max) {
-                throw new ConfigurationException(label + " must be between " + min + " and " + max + ".", "GitToolBox Lite Settings");
+                throw new ConfigurationException(
+                        GitToolBoxBundle.message("settings.error.range", label, min, max), title);
             }
             return value;
         } catch (NumberFormatException e) {
-            throw new ConfigurationException(label + " must be a number.", "GitToolBox Lite Settings");
+            throw new ConfigurationException(
+                    GitToolBoxBundle.message("settings.error.number", label), title);
         }
     }
 }

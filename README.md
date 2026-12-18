@@ -1,14 +1,16 @@
 # GitToolBox Lite
 
-一个轻量级的本地 IntelliJ IDEA Git 辅助插件，参考 [GitToolBox](https://plugins.jetbrains.com/plugin/7499-gittoolbox) 的核心体验实现，可离线安装使用。
+语言：[简体中文](README.md) | [繁體中文](README_zh_TW.md) | [English](README_EN.md) | [日本語](README_ja.md) | [한국어](README_ko.md) | [Русский](README_ru.md) | [Español](README_es.md) | [Português](README_pt.md)
+
+一个轻量级的本地 IntelliJ IDEA Git 辅助插件，参考 [GitToolBox](https://plugins.jetbrains.com/plugin/7499-gittoolbox) 的核心体验实现，可离线安装使用。界面支持英文、简体中文、繁体中文、日文、韩文、俄文、西班牙文与葡萄牙文。
 
 ## 离线安装
 
-安装包：`GitToolBoxLite-1.1.0.zip`
+安装包：`GitToolBoxLite-1.3.0.zip`（SHA-256：`c380005c4c3827364cdcc8fe68e2e057ccd2b901449dadc452213a94bc57f152`）
 
 1. 打开 IntelliJ IDEA，进入 **Settings / Preferences → Plugins**（设置 → 插件）。
 2. 点击插件列表右上角齿轮图标 → **Install Plugin from Disk...**（从磁盘安装插件）。
-3. 选择 `GitToolBoxLite-1.1.0.zip`，点击 **OK**。
+3. 选择 `GitToolBoxLite-1.3.0.zip`，点击 **OK**。
 4. 按提示重启 IDEA。
 
 环境要求：
@@ -43,7 +45,7 @@ Alice, 1 year ago • Initial commit
 ```
 
 - 移动光标时实时切换；切换文件、编辑保存、切换分支 / 提交后自动刷新。
-- 未提交的改动显示为 `You, just now • Uncommitted changes`。
+- 未提交的改动显示为 `You, just now • Uncommitted changes`（中文界面显示为 `你, 刚刚 • 未提交的更改`）。
 - 支持在设置中分别开关作者、日期、提交信息，以及相对 / 绝对时间格式和消息最大长度。
 - Windows 下已正确处理 VFS 事件路径（`/`）与本地路径（`\`）的分隔符及大小写差异。
 
@@ -104,7 +106,21 @@ Project 视图中按 Git 状态给文件名着色：
 | Renamed | 青绿色 |
 | Conflict | 红色 |
 
-### 6. 设置页
+### 6. 多语言支持（i18n）
+
+- 插件界面文案集中在资源包中：
+  - `src/main/resources/messages/GitToolBoxBundle.properties`（默认英文）
+  - `GitToolBoxBundle_zh_CN.properties`（简体中文）
+  - `GitToolBoxBundle_zh_TW.properties`（繁体中文）
+  - `GitToolBoxBundle_ja.properties`（日文）
+  - `GitToolBoxBundle_ko.properties`（韩文）
+  - `GitToolBoxBundle_ru.properties`（俄文）
+  - `GitToolBoxBundle_es.properties`（西班牙文）
+  - `GitToolBoxBundle_pt.properties`（葡萄牙文）
+- 覆盖范围：Tools 菜单动作及说明、设置页、状态栏组件与悬停提示、状态栏快捷弹窗、Blame / Log 对话框、通知消息、Project 视图提示、相对时间（just now / x minutes ago 等）以及 git 命令错误提示。
+- 跟随 IDE 语言环境自动切换：英文 IDE 显示英文，简体中文 IDE（`zh-CN`）显示简体中文，繁体中文 IDE（`zh-TW`）显示繁体中文，日文（`ja`）、韩文（`ko`）、俄文（`ru`）、西班牙文（`es`）、葡萄牙文（`pt` / `pt-BR`）同理。新增语言只需增加对应的 `GitToolBoxBundle_<locale>.properties` 文件。
+
+### 7. 设置页
 
 路径：**Settings → Tools → GitToolBox Lite**（或 Tools → GitToolBox → Settings...）。每个项目独立保存。
 
@@ -124,6 +140,7 @@ Project 视图中按 Git 状态给文件名着色：
   - `ui/`：行内 blame 渲染、状态栏组件、弹出面板、Blame/Log 对话框、Project 视图装饰器
   - `settings/`：持久化设置与设置页
   - `actions/`：菜单动作
+  - `GitToolBoxBundle.java`：基于 IntelliJ `DynamicBundle` 的资源包访问入口
 - 不依赖第三方库，只调用本机 `git`；所有 git 调用设置 `GIT_TERMINAL_PROMPT=0` 避免卡在交互式认证，Pull/Push 认证需由 credential helper 或 SSH key 提前配置好。
 - Blame / 状态读取在后台线程执行并带缓存，仓库变更、文件保存、`.git` 目录变化时自动失效刷新。
 
@@ -132,10 +149,10 @@ Project 视图中按 Git 状态给文件名着色：
 需要 JDK 25（IDEA 2026.2/2026.3 平台字节码版本为 Java 25）、Gradle 9.5.1、IntelliJ Platform Gradle Plugin 2.20.1。
 
 ```bash
-# 运行单元测试与真实 git 仓库集成测试（20 个用例）
+# 运行单元测试与真实 git 仓库集成测试（22 个用例，含资源包一致性/多语言测试）
 gradle test
 
-# 构建离线安装包 build/distributions/GitToolBoxLite-1.1.0.zip（目标平台 IU 2026.3.1）
+# 构建离线安装包 build/distributions/GitToolBoxLite-1.3.0.zip（目标平台 IU 2026.3.1）
 gradle buildPlugin
 
 # 使用 JetBrains Plugin Verifier 校验与 IU-2026.3.1 和 IU-2026.2.2 的兼容性
@@ -144,11 +161,9 @@ gradle verifyPlugin
 
 测试与验证结果：
 
-- 20 个单元 / 集成测试全部通过（blame 解析、时间格式化、status 解析、真实 git 仓库端到端等）。
-- JetBrains Plugin Verifier：
-  - 插件 `com.local.gittoolbox:1.1.0` 对 `IU-263.8311.190`（2026.3.1）：**Compatible**
-  - 插件 `com.local.gittoolbox:1.1.0` 对 `IU-262.10315.125`（2026.2.2）：**Compatible**
-- 真实 IntelliJ IDEA 2026.3.1 沙盒实测：Project 视图项目根节点显示 `sample-repo main ↑1 ↓1 ●`，文件状态着色、状态栏 blame 均正常，日志无插件报错。
+- 22 个单元 / 集成测试全部通过（blame 解析、时间格式化、status 解析、真实 git 仓库端到端、八种语言资源包 key 一致性与翻译等）。
+- JetBrains Plugin Verifier：`IU-263.8311.190`（2026.3.1）与 `IU-262.10315.125`（2026.2.2）均为 **Compatible**，无 deprecated API 使用记录。
+- 真实 IntelliJ IDEA 2026.3.1 沙盒实测：1.3.0 安装包在真实 IntelliJ IDEA 2026.3.1 沙盒中正常加载（与官方 GitToolBox 600.3.9 共存），无插件错误日志；简体中文界面下状态栏相对时间与 Project 视图分支信息显示正常（1.2.0 截图实测「1 小时前」与 `sample-repo main ↑1 ↓1 ●`），新增语系通过单元测试验证资源包加载。
 
 ## 已知限制
 

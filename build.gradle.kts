@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "com.local.gittoolbox"
-version = "1.1.0"
+version = "1.3.0"
 
 repositories {
     mavenCentral()
@@ -51,6 +51,7 @@ intellijPlatform {
               <li>File blame and repository log dialogs</li>
               <li>Project view file status colors</li>
               <li>Optional background auto-fetch</li>
+              <li>English, Simplified/Traditional Chinese, Japanese, Korean, Russian, Spanish and Portuguese UI</li>
             </ul>
         """.trimIndent()
         ideaVersion {
