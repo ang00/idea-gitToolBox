@@ -1,0 +1,8 @@
+build/
+.gradle/
+.jdks/
+.idea/
+*.iml
+.intellijPlatform/
+.vfox/
+bin/

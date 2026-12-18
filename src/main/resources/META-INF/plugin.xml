@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<idea-plugin>
+    <id>com.local.gittoolbox</id>
+    <name>GitToolBox Lite</name>
+    <vendor>Local</vendor>
+    <description><![CDATA[
+        <p>A lightweight local Git assistant for IntelliJ IDEA, inspired by GitToolBox.</p>
+        <ul>
+            <li>Inline blame at the end of the current editor line</li>
+            <li>Status bar widget with branch, ahead/behind and current line blame</li>
+            <li>Quick popup with Fetch / Pull / Push and other actions</li>
+            <li>File blame and repository log dialogs</li>
+            <li>File status colors in the Project view</li>
+            <li>Optional background auto-fetch</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <projectService serviceImplementation="com.local.gittoolbox.settings.GitToolBoxSettings"/>
+        <projectService serviceImplementation="com.local.gittoolbox.core.GitBlameService"/>
+        <projectService serviceImplementation="com.local.gittoolbox.core.GitStatusService"/>
+        <projectService serviceImplementation="com.local.gittoolbox.core.AutoFetchService"/>
+        <projectService serviceImplementation="com.local.gittoolbox.ui.InlineBlameManager"/>
+        <projectConfigurable parentId="tools" id="LocalGitToolBox.Settings" displayName="GitToolBox Lite"
+                             instance="com.local.gittoolbox.settings.GitToolBoxConfigurable"/>
+        <statusBarWidgetFactory id="LocalGitToolBox.StatusWidget"
+                                implementation="com.local.gittoolbox.ui.GitToolBoxStatusWidgetFactory"/>
+        <projectViewNodeDecorator implementation="com.local.gittoolbox.ui.GitStatusProjectViewDecorator"/>
+        <postStartupActivity implementation="com.local.gittoolbox.GitToolBoxStartupActivity"/>
+        <notificationGroup id="LocalGitToolBox.Notifications" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="LocalGitToolBox.Menu" text="GitToolBox" description="GitToolBox operations" popup="true">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <action id="LocalGitToolBox.FetchAll" class="com.local.gittoolbox.actions.FetchAllAction"
+                    text="Fetch All Repositories"
+                    description="Run git fetch --all --prune for every repository in the project"/>
+            <action id="LocalGitToolBox.Pull" class="com.local.gittoolbox.actions.PullAction"
+                    text="Pull" description="Run git pull for the current repository"/>
+            <action id="LocalGitToolBox.Push" class="com.local.gittoolbox.actions.PushAction"
+                    text="Push" description="Run git push for the current repository"/>
+            <separator/>
+            <action id="LocalGitToolBox.ShowBlame" class="com.local.gittoolbox.actions.ShowBlameAction"
+                    text="Show File Blame" description="Show full blame for the current file"/>
+            <action id="LocalGitToolBox.ShowLog" class="com.local.gittoolbox.actions.ShowLogAction"
+                    text="Show Repository Log" description="Show recent commits of the current repository"/>
+            <action id="LocalGitToolBox.ToggleInlineBlame" class="com.local.gittoolbox.actions.ToggleInlineBlameAction"
+                    text="Inline Blame" description="Show or hide inline blame in the editor"/>
+            <separator/>
+            <action id="LocalGitToolBox.Settings" class="com.local.gittoolbox.actions.SettingsAction"
+                    text="Settings..." description="Open GitToolBox Lite settings"/>
+        </group>
+    </actions>
+</idea-plugin>
