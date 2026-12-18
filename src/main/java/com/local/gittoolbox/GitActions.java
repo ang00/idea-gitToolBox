@@ -198,20 +198,34 @@ public final class GitActions {
             Messages.showInfoMessage(project, "This file is not inside a Git repository.", "Git Blame");
             return;
         }
-        GitBlameService.CachedBlame blame = GitBlameService.getInstance(project).load(repoRoot, file, true);
-        if (!blame.success()) {
-            Messages.showErrorDialog(project,
-                    "git blame failed:" + (blame.error().isBlank() ? " unknown error" : " " + blame.error()),
-                    "Git Blame");
-            return;
-        }
         List<String> sourceLines = new ArrayList<>(Arrays.asList(editor.getDocument().getText().split("\n", -1)));
-        List<GitBlameLine> lines = blame.lines();
-        if (lines.isEmpty()) {
-            Messages.showInfoMessage(project, "No blame information available for this file.", "Git Blame");
-            return;
-        }
-        new BlameDialog(project, file, lines, sourceLines).show();
+        new Task.Backgroundable(project, "GitToolBox: Loading blame", false) {
+            private GitBlameService.CachedBlame blame;
+
+            @Override
+            public void run(@NotNull ProgressIndicator indicator) {
+                indicator.setText2(file.toString());
+                blame = GitBlameService.getInstance(project).load(repoRoot, file, true);
+            }
+
+            @Override
+            public void onSuccess() {
+                if (project.isDisposed()) {
+                    return;
+                }
+                if (blame == null || !blame.success()) {
+                    String error = blame == null || blame.error().isBlank() ? " unknown error" : " " + blame.error();
+                    Messages.showErrorDialog(project, "git blame failed:" + error, "Git Blame");
+                    return;
+                }
+                List<GitBlameLine> lines = blame.lines();
+                if (lines.isEmpty()) {
+                    Messages.showInfoMessage(project, "No blame information available for this file.", "Git Blame");
+                    return;
+                }
+                new BlameDialog(project, file, lines, sourceLines).show();
+            }
+        }.queue();
     }
 
     public static void showLog(Project project) {
@@ -224,17 +238,32 @@ public final class GitActions {
             return;
         }
         Path root = repository.getRoot().toNioPath();
-        GitLogLoader.LogResult log = GitLogLoader.load(root, GitExecutables.get(project), 200);
-        if (!log.success()) {
-            Messages.showInfoMessage(project,
-                    "git log failed: " + log.error(), "Git Log");
-            return;
-        }
-        if (log.output().isBlank()) {
-            Messages.showInfoMessage(project, "No commits yet.", "Git Log");
-            return;
-        }
-        new GitLogDialog(project, log.output()).show();
+        new Task.Backgroundable(project, "GitToolBox: Loading repository log", false) {
+            private GitLogLoader.LogResult log;
+
+            @Override
+            public void run(@NotNull ProgressIndicator indicator) {
+                indicator.setText2(root.toString());
+                log = GitLogLoader.load(root, GitExecutables.get(project), 200);
+            }
+
+            @Override
+            public void onSuccess() {
+                if (project.isDisposed()) {
+                    return;
+                }
+                if (log == null || !log.success()) {
+                    Messages.showInfoMessage(project,
+                            "git log failed: " + (log == null ? "unknown error" : log.error()), "Git Log");
+                    return;
+                }
+                if (log.output().isBlank()) {
+                    Messages.showInfoMessage(project, "No commits yet.", "Git Log");
+                    return;
+                }
+                new GitLogDialog(project, log.output()).show();
+            }
+        }.queue();
     }
 
     public static void openSettings(Project project) {

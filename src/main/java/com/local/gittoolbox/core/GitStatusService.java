@@ -32,6 +32,7 @@ public final class GitStatusService implements Disposable {
         volatile GitLastCommit lastCommit;
         volatile boolean loaded;
         final AtomicBoolean refreshing = new AtomicBoolean(false);
+        final AtomicBoolean refreshPending = new AtomicBoolean(false);
     }
 
     private final Project project;
@@ -108,6 +109,7 @@ public final class GitStatusService implements Disposable {
         Path root = normalize(repoRoot);
         RepoState state = states.computeIfAbsent(root, k -> new RepoState());
         if (!state.refreshing.compareAndSet(false, true)) {
+            state.refreshPending.set(true);
             return;
         }
         ApplicationManager.getApplication().executeOnPooledThread(() -> {
@@ -123,6 +125,9 @@ public final class GitStatusService implements Disposable {
             } catch (Throwable ignored) {
             } finally {
                 state.refreshing.set(false);
+                if (state.refreshPending.getAndSet(false) && !project.isDisposed()) {
+                    refreshRepoAsync(root);
+                }
             }
             ApplicationManager.getApplication().invokeLater(() -> {
                 if (project.isDisposed()) {
